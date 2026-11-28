@@ -1,0 +1,26 @@
+{% doc %}
+  Card media with a responsive, lazy-loaded image, or a placeholder when there is none.
+
+  @param {image} [image] - Image to show
+  @param {string} alt - Fallback alt text when the image has none
+  @param {string} sizes - The `sizes` attribute for responsive delivery
+  @param {string} placeholder - Placeholder name for `placeholder_svg_tag`
+
+  @example
+  {% render 'listing-card-image', image: product.featured_image, alt: product.title, sizes: sizes, placeholder: 'product-1' %}
+{% enddoc %}
+
+<div class="listing-card__media">
+  {% if image %}
+    {% assign image_alt = image.alt | default: alt %}
+    {{
+      image
+      | image_url: width: 1000
+      | image_tag: loading: 'lazy', widths: '200, 300, 400, 600, 800, 1000', sizes: sizes, alt: image_alt, class: 'listing-card__image'
+    }}
+  {% else %}
+    <span class="listing-card__placeholder" aria-hidden="true">
+      {{ placeholder | placeholder_svg_tag }}
+    </span>
+  {% endif %}
+</div>

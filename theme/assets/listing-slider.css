@@ -1,0 +1,208 @@
+/* All selectors are prefixed with .listing-slider or .listing-card to stay scoped to this section. */
+
+.listing-slider {
+  /* The theme wraps sections in a grid. min-width: 0 stops the track widening the page. */
+  min-width: 0;
+  padding-block: 2.5rem;
+  background-color: var(--ls-bg);
+  color: var(--ls-fg);
+}
+
+.listing-slider__inner {
+  display: block;
+  width: min(var(--page-width, 90rem), 100% - 2 * var(--page-margin, 1rem));
+  margin-inline: auto;
+}
+
+.listing-slider__header,
+.listing-slider__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.listing-slider__header {
+  margin-bottom: 1.25rem;
+}
+
+.listing-slider__footer {
+  margin-top: 1rem;
+}
+
+.listing-slider__view-all {
+  margin-inline-start: auto;
+  color: inherit;
+}
+
+.listing-slider__track {
+  display: flex;
+  gap: var(--ls-gap);
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentcolor 40%, transparent) transparent;
+}
+
+.listing-slider__item {
+  --ls-per-view: var(--ls-mobile);
+
+  /* Gaps are subtracted so exactly N cards fit; a fraction leaves the next card peeking. */
+  flex: 0 0 calc((100% - (var(--ls-per-view) - 1) * var(--ls-gap)) / var(--ls-per-view));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.listing-slider--grid .listing-slider__track {
+  display: grid;
+  grid-template-columns: repeat(var(--ls-mobile-grid), minmax(0, 1fr));
+  overflow: visible;
+}
+
+@media (min-width: 750px) {
+  .listing-slider__item {
+    --ls-per-view: var(--ls-tablet);
+  }
+
+  .listing-slider--grid .listing-slider__track {
+    grid-template-columns: repeat(var(--ls-tablet), minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 990px) {
+  .listing-slider__item {
+    --ls-per-view: var(--ls-desktop);
+  }
+
+  .listing-slider--grid .listing-slider__track {
+    grid-template-columns: repeat(var(--ls-desktop), minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .listing-slider__track {
+    scroll-behavior: smooth;
+  }
+}
+
+.listing-slider__arrows {
+  display: flex;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+.listing-slider__arrows[hidden] {
+  display: none;
+}
+
+.listing-slider__arrow {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.listing-slider__arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.listing-slider__cta {
+  padding: 0.75rem 1.25rem;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.listing-slider__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.listing-slider :focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.listing-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  height: 100%;
+}
+
+.listing-card__media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: #f2f2f2;
+}
+
+.listing-slider--products .listing-card__media {
+  aspect-ratio: 1;
+}
+
+.listing-card__image,
+.listing-card__placeholder,
+.listing-card__placeholder svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.listing-card__image {
+  object-fit: cover;
+}
+
+.listing-slider--products .listing-card__image {
+  object-fit: contain;
+}
+
+.listing-card__placeholder svg {
+  fill: #9a9a9a;
+}
+
+.listing-card__title {
+  font-size: 1rem;
+}
+
+.listing-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Makes the whole card clickable while keeping a single link per card. */
+.listing-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.listing-card:hover .listing-card__link {
+  text-decoration: underline;
+}
+
+.listing-card__compare,
+.listing-card__meta {
+  opacity: 0.7;
+}
+
+.listing-card__meta,
+.listing-card__text {
+  font-size: 0.875rem;
+}

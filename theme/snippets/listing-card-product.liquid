@@ -1,0 +1,36 @@
+{% doc %}
+  Product card: image, title, price, compare-at price and link.
+
+  @param {product} product
+  @param {string} sizes
+  @param {boolean} [show_metafield] - Show the custom.material metafield
+
+  @example
+  {% render 'listing-card-product', product: product, sizes: sizes %}
+{% enddoc %}
+
+<article class="listing-card">
+  {% render 'listing-card-image', image: product.featured_image, alt: product.title, sizes: sizes, placeholder: 'product-1' %}
+
+  <h3 class="listing-card__title">
+    <a class="listing-card__link" href="{{ product.url }}">{{ product.title | escape }}</a>
+  </h3>
+
+  <p class="listing-card__price">
+    {% if product.compare_at_price > product.price %}
+      <span class="listing-slider__sr">{{ 'listing.sale_price' | t }}</span>
+      <span>{{ product.price | money }}</span>
+      <span class="listing-slider__sr">{{ 'listing.regular_price' | t }}</span>
+      <s class="listing-card__compare">{{ product.compare_at_price | money }}</s>
+    {% elsif product.price_varies %}
+      {% assign min_price = product.price_min | money %}
+      {{ 'listing.from_price' | t: price: min_price }}
+    {% else %}
+      {{ product.price | money }}
+    {% endif %}
+  </p>
+
+  {% if show_metafield and product.metafields.custom.material.value != blank %}
+    <p class="listing-card__meta">{{ product.metafields.custom.material.value | escape }}</p>
+  {% endif %}
+</article>

@@ -1,0 +1,93 @@
+/*
+ * IMPORTANT: The contents of this file are auto-generated.
+ * This file may be updated by the Shopify admin theme editor.
+ */
+{
+  "sections": {
+    "products": {
+      "type": "listing-slider",
+      "settings": {
+        "content_type": "products",
+        "heading": "Best sellers",
+        "subheading": "Boards our riders love",
+        "max_items": 16,
+        "cta_text": "Shop everything",
+        "cta_url": "shopify://collections/all"
+      }
+    },
+    "collections": {
+      "type": "listing-slider",
+      "settings": {
+        "content_type": "collections",
+        "heading": "Shop by collection",
+        "collection_list": [
+          "all-mountain",
+          "on-sale",
+          "accessories",
+          "hydrogen",
+          "automated-collection"
+        ],
+        "desktop_items": 3,
+        "background_color": "#f4f1ea"
+      }
+    },
+    "articles": {
+      "type": "listing-slider",
+      "settings": {
+        "content_type": "articles",
+        "heading": "From the blog",
+        "blog": "news",
+        "desktop_items": 3
+      }
+    },
+    "pages": {
+      "type": "listing-slider",
+      "settings": {
+        "content_type": "pages",
+        "heading": "Helpful information",
+        "desktop_items": 3,
+        "show_view_all": false,
+        "background_color": "#12263a",
+        "text_color": "#ffffff"
+      },
+      "blocks": {
+        "about": {
+          "type": "page",
+          "settings": {
+            "page": "about-us"
+          }
+        },
+        "size": {
+          "type": "page",
+          "settings": {
+            "page": "size-guide"
+          }
+        },
+        "shipping": {
+          "type": "page",
+          "settings": {
+            "page": "shipping-and-returns"
+          }
+        },
+        "contact": {
+          "type": "page",
+          "settings": {
+            "page": "contact"
+          }
+        }
+      },
+      "block_order": [
+        "about",
+        "size",
+        "shipping",
+        "contact"
+      ]
+    }
+  },
+  "order": [
+    "products",
+    "collections",
+    "articles",
+    "pages"
+  ]
+}

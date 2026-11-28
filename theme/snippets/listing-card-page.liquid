@@ -1,0 +1,25 @@
+{% doc %}
+  Page card: optional image, title, excerpt and link.
+
+  @param {page} item - The page (not named `page`, which is a global object)
+  @param {image} [image] - Image chosen on the block
+  @param {string} sizes
+
+  @example
+  {% render 'listing-card-page', item: block.settings.page, image: block.settings.image, sizes: sizes %}
+{% enddoc %}
+
+{% assign media = image | default: item.metafields.custom.featured_image.value %}
+
+<article class="listing-card">
+  {% render 'listing-card-image', image: media, alt: item.title, sizes: sizes, placeholder: 'image' %}
+
+  <h3 class="listing-card__title">
+    <a class="listing-card__link" href="{{ item.url }}">{{ item.title | escape }}</a>
+  </h3>
+
+  {% assign excerpt = item.content | strip_html | strip %}
+  {% if excerpt != blank %}
+    <p class="listing-card__text">{{ excerpt | truncatewords: 20 }}</p>
+  {% endif %}
+</article>

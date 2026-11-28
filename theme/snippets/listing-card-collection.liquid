@@ -1,0 +1,27 @@
+{% doc %}
+  Collection card: image, title, optional description and link.
+
+  @param {collection} collection
+  @param {string} sizes
+  @param {boolean} [show_metafield] - Show the custom.tagline metafield
+
+  @example
+  {% render 'listing-card-collection', collection: collection, sizes: sizes %}
+{% enddoc %}
+
+<article class="listing-card">
+  {% render 'listing-card-image', image: collection.image, alt: collection.title, sizes: sizes, placeholder: 'collection-1' %}
+
+  <h3 class="listing-card__title">
+    <a class="listing-card__link" href="{{ collection.url }}">{{ collection.title | escape }}</a>
+  </h3>
+
+  {% if show_metafield and collection.metafields.custom.tagline.value != blank %}
+    <p class="listing-card__meta">{{ collection.metafields.custom.tagline.value | escape }}</p>
+  {% endif %}
+
+  {% assign description = collection.description | strip_html | strip %}
+  {% if description != blank %}
+    <p class="listing-card__text">{{ description | truncatewords: 18 }}</p>
+  {% endif %}
+</article>

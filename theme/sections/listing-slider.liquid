@@ -1,0 +1,224 @@
+{% comment %}
+  Multipurpose listing: products, collections, blog articles or pages.
+  Styles: assets/listing-slider.css   Behaviour: assets/listing-slider.js
+{% endcomment %}
+
+{{ 'listing-slider.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'listing-slider.js' | asset_url }}" defer></script>
+
+{% liquid
+  assign s = section.settings
+  assign type = s.content_type
+  assign max = s.max_items
+  assign desktop = s.desktop_items
+  assign tablet = desktop | at_most: 3
+  assign mobile = s.mobile_items | plus: 0
+  assign mobile_grid = mobile | floor
+  assign view_all_url = s.view_all_url
+
+  # Used by image_tag so the browser downloads a file close to the rendered width.
+  assign desktop_vw = 100 | divided_by: desktop
+  assign mobile_vw = 100 | divided_by: mobile | round
+  assign sizes = '(min-width: 990px) ' | append: desktop_vw | append: 'vw, (min-width: 750px) 33vw, ' | append: mobile_vw | append: 'vw'
+%}
+
+{% capture cards %}
+  {% case type %}
+    {% when 'products' %}
+      {% liquid
+        if s.product_list != blank
+          assign items = s.product_list
+        elsif s.collection != blank
+          assign items = s.collection.products
+          assign default_view_all = s.collection.url
+        else
+          assign items = collections.all.products
+        endif
+        assign default_view_all = default_view_all | default: routes.all_products_collection_url
+      %}
+      {% for item in items limit: max %}
+        <li class="listing-slider__item">
+          {% render 'listing-card-product', product: item, sizes: sizes, show_metafield: s.show_metafields %}
+        </li>
+      {% endfor %}
+
+    {% when 'collections' %}
+      {% liquid
+        if s.collection_list != blank
+          assign items = s.collection_list
+        else
+          assign items = collections
+        endif
+        assign default_view_all = routes.collections_url
+      %}
+      {% for item in items limit: max %}
+        <li class="listing-slider__item">
+          {% render 'listing-card-collection', collection: item, sizes: sizes, show_metafield: s.show_metafields %}
+        </li>
+      {% endfor %}
+
+    {% when 'articles' %}
+      {% assign default_view_all = s.blog.url %}
+      {% for item in s.blog.articles limit: max %}
+        <li class="listing-slider__item">
+          {% render 'listing-card-article', article: item, sizes: sizes %}
+        </li>
+      {% endfor %}
+
+    {% when 'pages' %}
+      {% assign rendered = 0 %}
+      {% for block in section.blocks %}
+        {% assign item = block.settings.page %}
+        {% if item != blank and rendered < max %}
+          <li class="listing-slider__item" {{ block.shopify_attributes }}>
+            {% render 'listing-card-page', item: item, image: block.settings.image, sizes: sizes %}
+          </li>
+          {% assign rendered = rendered | plus: 1 %}
+        {% endif %}
+      {% endfor %}
+  {% endcase %}
+{% endcapture %}
+
+{% liquid
+  assign cards = cards | strip
+  assign view_all_url = view_all_url | default: default_view_all
+  assign heading_id = 'ListingHeading-' | append: section.id
+  assign track_id = 'ListingTrack-' | append: section.id
+%}
+
+{% if cards != blank %}
+  <div
+    class="listing-slider full-width listing-slider--{{ type }}{% unless s.enable_slider %} listing-slider--grid{% endunless %}"
+    style="
+      --ls-bg: {{ s.background_color }};
+      --ls-fg: {{ s.text_color }};
+      --ls-gap: {{ s.card_spacing }}px;
+      --ls-desktop: {{ desktop }};
+      --ls-tablet: {{ tablet }};
+      --ls-mobile: {{ mobile }};
+      --ls-mobile-grid: {{ mobile_grid }};
+    "
+  >
+    <listing-slider
+      class="listing-slider__inner"
+      {% if s.heading != blank %}role="region" aria-labelledby="{{ heading_id }}"{% endif %}
+    >
+      <div class="listing-slider__header">
+        <div>
+          {% if s.heading != blank %}
+            <h2 class="listing-slider__heading" id="{{ heading_id }}">{{ s.heading | escape }}</h2>
+          {% endif %}
+          {% if s.subheading != blank %}
+            <p class="listing-slider__subheading">{{ s.subheading | escape }}</p>
+          {% endif %}
+        </div>
+
+        {% if s.show_view_all and view_all_url != blank %}
+          <a class="listing-slider__view-all" href="{{ view_all_url }}">
+            {{- 'listing.view_all' | t -}}
+            {% if s.heading != blank %}<span class="listing-slider__sr">: {{ s.heading | escape }}</span>{% endif -%}
+          </a>
+        {% endif %}
+      </div>
+
+      <ul class="listing-slider__track" id="{{ track_id }}" {% if s.enable_slider %}tabindex="0" data-track{% endif %}>
+        {{ cards }}
+      </ul>
+
+      <div class="listing-slider__footer">
+        {% if s.cta_text != blank and s.cta_url != blank %}
+          <a class="listing-slider__cta" href="{{ s.cta_url }}">{{ s.cta_text | escape }}</a>
+        {% endif %}
+
+        {% if s.enable_slider and s.show_arrows %}
+          <div class="listing-slider__arrows" data-arrows hidden>
+            <button type="button" class="listing-slider__arrow" data-prev aria-controls="{{ track_id }}" aria-label="{{ 'listing.previous' | t }}">
+              <span aria-hidden="true">&larr;</span>
+            </button>
+            <button type="button" class="listing-slider__arrow" data-next aria-controls="{{ track_id }}" aria-label="{{ 'listing.next' | t }}">
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        {% endif %}
+      </div>
+    </listing-slider>
+  </div>
+{% elsif request.design_mode %}
+  {% comment %} Merchants see why nothing shows; shoppers see no empty section. {% endcomment %}
+  <p>{{ 'listing.empty_editor' | t }}</p>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Listing slider",
+  "tag": "section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "header", "content": "Content" },
+    {
+      "type": "select",
+      "id": "content_type",
+      "label": "Content type",
+      "options": [
+        { "value": "products", "label": "Products" },
+        { "value": "collections", "label": "Collections" },
+        { "value": "articles", "label": "Blog articles" },
+        { "value": "pages", "label": "Pages" }
+      ],
+      "default": "products"
+    },
+    { "type": "collection", "id": "collection", "label": "Product source: collection", "info": "Used for Products. Leave empty to show all products." },
+    { "type": "product_list", "id": "product_list", "label": "Product source: hand-picked", "info": "Overrides the collection.", "limit": 24 },
+    { "type": "collection_list", "id": "collection_list", "label": "Collections", "info": "Leave empty to show all collections.", "limit": 24 },
+    { "type": "blog", "id": "blog", "label": "Blog" },
+    { "type": "paragraph", "content": "For Pages, add one Page block for each page you want to show.", "visible_if": "{{ section.settings.content_type == 'pages' }}" },
+    { "type": "range", "id": "max_items", "label": "Maximum items", "min": 2, "max": 24, "step": 1, "default": 8 },
+    { "type": "checkbox", "id": "show_metafields", "label": "Show custom metafields", "info": "Product material and collection tagline.", "default": true },
+
+    { "type": "header", "content": "Text" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Featured" },
+    { "type": "text", "id": "subheading", "label": "Subheading" },
+    { "type": "text", "id": "cta_text", "label": "CTA text" },
+    { "type": "url", "id": "cta_url", "label": "CTA URL" },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "desktop_items", "label": "Items per row on desktop", "min": 2, "max": 6, "step": 1, "default": 4 },
+    {
+      "type": "select",
+      "id": "mobile_items",
+      "label": "Items per view on mobile",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "1.25", "label": "1 and a peek" },
+        { "value": "1.5", "label": "1.5" },
+        { "value": "2", "label": "2" },
+        { "value": "2.25", "label": "2 and a peek" }
+      ],
+      "default": "1.25"
+    },
+    { "type": "range", "id": "card_spacing", "label": "Card spacing", "min": 0, "max": 48, "step": 4, "unit": "px", "default": 16 },
+
+    { "type": "header", "content": "Slider and links" },
+    { "type": "checkbox", "id": "enable_slider", "label": "Enable slider", "info": "When off, cards wrap into a grid.", "default": true },
+    { "type": "checkbox", "id": "show_arrows", "label": "Show navigation arrows", "default": true },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show View all link", "default": true },
+    { "type": "url", "id": "view_all_url", "label": "View all URL", "info": "Optional. Defaults to the selected source. Required for Pages." },
+
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#1a1a1a" }
+  ],
+  "blocks": [
+    {
+      "type": "page",
+      "name": "Page",
+      "settings": [
+        { "type": "page", "id": "page", "label": "Page" },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Pages have no built-in featured image. Choose one here or set the page metafield custom.featured_image." }
+      ]
+    }
+  ],
+  "max_blocks": 24,
+  "presets": [{ "name": "Listing slider" }]
+}
+{% endschema %}

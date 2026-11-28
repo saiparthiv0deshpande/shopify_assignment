@@ -1,0 +1,242 @@
+{
+  "info": {
+    "name": "Shopify Product API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    },
+    {
+      "key": "clientSecret",
+      "value": ""
+    },
+    {
+      "key": "shop",
+      "value": "your-store.myshopify.com"
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "variantId",
+      "value": ""
+    },
+    {
+      "key": "locationId",
+      "value": ""
+    },
+    {
+      "key": "cursor",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "List locations (saves locationId)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/locations"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('locationId', pm.response.json().data[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List products (saves cursor)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products?limit=5&status=active"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('cursor', pm.response.json().pageInfo.endCursor);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List products: next page",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products?limit=5&status=active&cursor={{cursor}}"
+      }
+    },
+    {
+      "name": "Create product (saves IDs)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"API Test Tee\",\n  \"description\": \"<p>Created by the API</p>\",\n  \"vendor\": \"mCraft\",\n  \"productType\": \"Apparel\",\n  \"tags\": [\n    \"api-test\"\n  ],\n  \"optionName\": \"Size\",\n  \"locationId\": \"{{locationId}}\",\n  \"variants\": [\n    {\n      \"optionValue\": \"S\",\n      \"price\": \"499.00\",\n      \"sku\": \"TEE-S\",\n      \"quantity\": 10\n    },\n    {\n      \"optionValue\": \"M\",\n      \"price\": \"499.00\",\n      \"compareAtPrice\": \"599.00\",\n      \"sku\": \"TEE-M\",\n      \"quantity\": 5\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const product = pm.response.json().data;",
+              "pm.collectionVariables.set('productId', product.id.split('/').pop());",
+              "pm.collectionVariables.set('variantId', product.variants[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update product, price and stock",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/{{productId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"API Test Tee (updated)\",\n  \"status\": \"ACTIVE\",\n  \"variants\": [\n    {\n      \"id\": \"{{variantId}}\",\n      \"price\": \"449.00\"\n    }\n  ],\n  \"inventory\": [\n    {\n      \"variantId\": \"{{variantId}}\",\n      \"locationId\": \"{{locationId}}\",\n      \"quantity\": 25\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Validation error (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"colour\": \"red\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Webhook: signed products/update (send twice to see duplicate protection)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const hmac = CryptoJS.HmacSHA256(pm.request.body.raw, pm.variables.get('clientSecret'));",
+              "pm.request.headers.upsert({ key: 'X-Shopify-Hmac-Sha256', value: CryptoJS.enc.Base64.stringify(hmac) });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/webhooks/products-update",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Shopify-Topic",
+            "value": "products/update"
+          },
+          {
+            "key": "X-Shopify-Shop-Domain",
+            "value": "{{shop}}"
+          },
+          {
+            "key": "X-Shopify-Webhook-Id",
+            "value": "postman-delivery-1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"id\":1,\"admin_graphql_api_id\":\"gid://shopify/Product/1\",\"title\":\"Sample\",\"status\":\"active\"}"
+        }
+      }
+    },
+    {
+      "name": "Recorded webhook events",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/webhook-events"
+      }
+    }
+  ]
+}

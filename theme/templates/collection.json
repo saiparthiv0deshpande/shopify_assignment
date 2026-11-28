@@ -1,0 +1,24 @@
+/*
+ * IMPORTANT: The contents of this file are auto-generated.
+ * This file may be updated by the Shopify admin theme editor.
+ */
+{
+  "sections": {
+    "main": {
+      "type": "collection",
+      "settings": {}
+    },
+    "more": {
+      "type": "listing-slider",
+      "settings": {
+        "content_type": "collections",
+        "heading": "{{ collection.title }}: explore more",
+        "subheading": "{{ collection.metafields.custom.tagline.value }}"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "more"
+  ]
+}

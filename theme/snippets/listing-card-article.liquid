@@ -1,0 +1,26 @@
+{% doc %}
+  Blog article card: featured image, title, published date, excerpt and link.
+
+  @param {article} article
+  @param {string} sizes
+
+  @example
+  {% render 'listing-card-article', article: article, sizes: sizes %}
+{% enddoc %}
+
+<article class="listing-card">
+  {% render 'listing-card-image', image: article.image, alt: article.title, sizes: sizes, placeholder: 'image' %}
+
+  <h3 class="listing-card__title">
+    <a class="listing-card__link" href="{{ article.url }}">{{ article.title | escape }}</a>
+  </h3>
+
+  <p class="listing-card__meta">
+    <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%-d %B %Y' }}</time>
+  </p>
+
+  {% assign excerpt = article.excerpt_or_content | strip_html | strip %}
+  {% if excerpt != blank %}
+    <p class="listing-card__text">{{ excerpt | truncatewords: 20 }}</p>
+  {% endif %}
+</article>

@@ -1,0 +1,12 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local state
+.shopify/
+.claude/
+node_modules/
+data/
+*.db
+*.log
