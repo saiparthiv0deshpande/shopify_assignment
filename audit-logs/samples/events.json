@@ -1,0 +1,35 @@
+{
+  "note": "Redacted, trimmed examples of the payloads the service accepts.",
+  "products/update": {
+    "headers": {
+      "X-Shopify-Topic": "products/update",
+      "X-Shopify-Shop-Domain": "example-store.myshopify.com",
+      "X-Shopify-Webhook-Id": "00000000-0000-0000-0000-000000000000",
+      "X-Shopify-Triggered-At": "2026-11-28T12:48:34Z",
+      "X-Shopify-Hmac-Sha256": "<redacted>"
+    },
+    "body": {
+      "id": 1,
+      "admin_graphql_api_id": "gid://shopify/Product/1",
+      "title": "Sample product",
+      "status": "draft",
+      "updated_at": "2026-11-28T12:48:34Z",
+      "variants": [{ "id": 9, "title": "Default Title", "price": "80.00", "sku": "SAMPLE", "inventory_quantity": 3 }]
+    }
+  },
+  "products/delete": { "body": { "id": 1 } },
+  "deployment": {
+    "headers": { "X-Signature-Sha256": "<base64 HMAC-SHA256 of the body with DEPLOY_WEBHOOK_SECRET>" },
+    "body": {
+      "shopDomain": "example-store.myshopify.com",
+      "themeId": "gid://shopify/OnlineStoreTheme/1",
+      "commit": "0000000",
+      "author": "Developer name",
+      "branch": "main",
+      "message": "Update listing section",
+      "files": ["theme/sections/listing-slider.liquid"],
+      "status": "succeeded",
+      "deployedAt": "2026-11-28T12:48:39Z"
+    }
+  }
+}

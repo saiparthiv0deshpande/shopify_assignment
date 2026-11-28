@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Master Logs</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Master Logs</h1>
+    <button id="signout" type="button" hidden>Sign out</button>
+  </header>
+
+  <main>
+    <form id="login">
+      <label>API key <input type="password" name="key" required autocomplete="off"></label>
+      <button>Open dashboard</button>
+    </form>
+
+    <section id="dashboard" hidden>
+      <div id="summary" class="summary"></div>
+
+      <form id="filters" class="filters">
+        <label>Store <select name="storeId"><option value="">All stores</option></select></label>
+        <label>Category <select name="category"><option value="">All</option><option>products</option><option>collections</option><option>discounts</option><option>themes</option><option>apps</option></select></label>
+        <label>Action <select name="action"><option value="">All</option><option>created</option><option>updated</option><option>deleted</option><option>published</option><option>deployed</option><option>uninstalled</option></select></label>
+        <label>Actor <select name="actorType"><option value="">All</option><option>staff</option><option>app</option><option>deployment</option><option>unknown</option></select></label>
+        <label>From (IST) <input type="datetime-local" name="from"></label>
+        <label>To (IST) <input type="datetime-local" name="to"></label>
+        <label>Search <input type="search" name="q" placeholder="Name, ID or description"></label>
+        <button>Apply</button>
+        <button type="button" id="export">Export CSV</button>
+      </form>
+
+      <p id="status" role="status"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time (IST)</th><th>Store</th><th>Activity</th><th>Category</th><th>Action</th><th>Actor</th><th>Source</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <nav class="pager">
+        <button type="button" id="prev">Previous</button>
+        <span id="page"></span>
+        <button type="button" id="next">Next</button>
+      </nav>
+    </section>
+  </main>
+
+  <dialog id="detail">
+    <div id="detail-body"></div>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <script src="/dashboard.js" defer></script>
+</body>
+</html>

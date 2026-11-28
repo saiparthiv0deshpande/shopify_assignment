@@ -101,7 +101,7 @@ Edit a product in the Shopify admin, then call `GET /api/webhook-events`.
 
 - `npm test`: 16 tests with Shopify replaced by fakes (validation, auth, pagination, create/update, retries, HMAC, duplicates).
 - All GraphQL operations were validated against the 2026-10 schema of a development store.
-- Checked live against a development store on 28 Nov 2026: authentication, locations, two pages of cursor pagination with a status filter, creating a two-variant product with stock, updating title, status, price and quantity, activating stock at a second location, and a stale `changeFromQuantity` returning 409. A real Shopify webhook delivery has not been tested yet.
+- Checked live against a development store on 28 Nov 2026: authentication, locations, two pages of cursor pagination with a status filter, creating a two-variant product with stock, updating title, status, price and quantity, activating stock at a second location, and a stale `changeFromQuantity` returning 409. Real `products/update` webhooks from Shopify reached the deployed Render service, passed signature verification and were recorded. Duplicate protection was checked with signed local requests.
 - `postman_collection.json`: set `apiKey`, `clientSecret` and `shop` in the collection variables, then run the requests in order. Do not export the filled-in values.
 
 ## Deploying to Render
