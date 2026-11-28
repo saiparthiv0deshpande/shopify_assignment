@@ -118,6 +118,8 @@ Sample payloads: [samples/events.json](samples/events.json).
 - `npm test`: signatures, encryption, duplicates, out-of-order events, diffs, deletion, store-level access, deployments, CSV safety, dead-lettering, actor matching.
 - Checked locally on 28 Nov 2026 with a development store: connect, a real product creation attributed through the events timeline, an update correctly left unknown, before/after display and a deployment record. The webhook deliveries in that run were signed locally, not sent by Shopify.
 
+Checked on the deployed service on 28 Nov 2026: all 14 webhook topics registered, and real Shopify deliveries for product updates and a collection creation appeared on the dashboard. A second rename showed the title before and after. The product updates had an unknown actor; the collection creation was attributed to the app "Shopify Web", Shopify's label for its web admin, which does not identify the person.
+
 ## Walkthrough questions
 
 1. **Onboarding and disconnecting.** Each store is connected with its own credentials, verified before saving, and the secret is AES-256-GCM encrypted. Disconnecting or uninstalling erases it. This works for apps and stores in one organisation. Other merchants would need the OAuth install flow and a managed secret store. Disconnecting does not remove webhook subscriptions yet; their deliveries are rejected.
